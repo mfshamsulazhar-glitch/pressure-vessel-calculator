@@ -1,0 +1,146 @@
+// =============================
+// FILE: package.json
+// =============================
+{
+  "name": "pressure-vessel-calculator",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-scripts": "5.0.1"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  }
+}
+
+
+// =============================
+// FILE: src/index.js
+// =============================
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App";
+
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+
+
+// =============================
+// FILE: src/App.js
+// =============================
+import { useState } from "react";
+
+export default function App() {
+  const [inputs, setInputs] = useState({ P: "", R: "", S: "", E: "", CA: "" });
+  const [result, setResult] = useState(null);
+
+  const handleChange = (e) => {
+    setInputs({ ...inputs, [e.target.name]: e.target.value });
+  };
+
+  const calculate = () => {
+    const P = parseFloat(inputs.P);
+    const R = parseFloat(inputs.R);
+    const S = parseFloat(inputs.S);
+    const E = parseFloat(inputs.E);
+    const CA = parseFloat(inputs.CA || 0);
+    if (!P || !R || !S || !E) {
+      setResult("Please fill all inputs");
+      return;
+    }
+
+    if (S * E <= 0.6 * P) {
+      setResult("Invalid values (S×E must be > 0.6P)");
+      return;
+    }
+
+    const t = (P * R) / (S * E - 0.6 * P);
+    const t_total = t + CA;
+
+
+    setResult({ thickness: t.toFixed(3), total: t_total.toFixed(3) });
+  };
+
+  return (
+    <div style={{ fontFamily: "Arial", textAlign: "center", marginTop: "50px" }}>
+      <h2>Pressure Vessel Calculator (ASME)</h2>
+      <div style={{ margin: "10px" }}>
+        <input name="P" placeholder="Pressure (MPa)" onChange={handleChange} />
+      </div>
+      <div style={{ margin: "10px" }}>
+        <input name="R" placeholder="Radius (mm)" onChange={handleChange} />
+      </div>
+      <div style={{ margin: "10px" }}>
+        <input name="S" placeholder="Allowable Stress (MPa)" onChange={handleChange} />
+      </div>
+      <div style={{ margin: "10px" }}>
+        <input name="E" placeholder="Weld Efficiency" onChange={handleChange} />
+      </div>
+      <div style={{ margin: "10px" }}>
+        <input name="CA" placeholder="Corrosion Allowance (mm)" onChange={handleChange} />
+      </div>
+      <button onClick={calculate}>Calculate</button>
+      {result && typeof result === "object" && (
+        <div style={{ marginTop: "20px" }}>
+          <p>Required Thickness: {result.thickness} mm</p>
+          <p>Total Thickness (with CA): {result.total} mm</p>
+        </div>
+      )}
+
+
+      {typeof result === "string" && <p>{result}</p>}
+    </div>
+  );
+}
+
+// =============================
+// FILE: public/index.html
+// =============================
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pressure Vessel Calculator</title>
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>
+
+// =============================
+// FILE: README.md
+// =============================
+# Pressure Vessel Calculator (ASME BPVC)
+
+Simple web app to calculate cylindrical shell thickness based on ASME Section VIII Division 1.
+
+## Formula
+
+ t = (P × R) / (S × E - 0.6P)
+
+## Features
+- Thickness calculation
+- Corrosion allowance
+- Simple UI
+
+## How to Run
+
+```bash
+npm install
+npm start
+```
+
+## Disclaimer
+This tool is for preliminary engineering calculation only.
+Not for final design approval.
